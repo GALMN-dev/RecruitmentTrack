@@ -350,7 +350,7 @@
                   <option>Closed</option>
                 </select>
                 <select id="filterLowonganDept" onchange="applyLowonganFilter()" class="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="">Semua Departemen</option>
+                  <option value="">Semua Divisi</option>
                   <option>Sales</option>
                   <option>Brand Marketing</option>
                   <option>Operational</option>
@@ -360,6 +360,7 @@
                   <option>Legal</option>
                   <option>Production</option>
                   <option>P&T</option>
+                  <option>Non-Divisi</option>
                 </select>
                 <select id="filterLowonganPengaju" onchange="applyLowonganFilter()" class="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   <option value="">Semua Pengaju</option>
@@ -491,7 +492,7 @@
           <input type="text" id="newJobTitle" required placeholder="Contoh: Frontend Developer" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Departemen *</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Divisi *</label>
           <select id="newJobDept" required class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="">Pilih</option>
                   <option>Sales</option>
@@ -503,6 +504,7 @@
                   <option>Legal</option>
                   <option>Production</option>
                   <option>P&T</option>
+                  <option>Non-Divisi</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-4">
