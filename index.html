@@ -386,7 +386,7 @@
                 </select>
                 <select id="filterKandidatTahap" onchange="applyKandidatFilter()" class="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white">
                   <option value="">Semua Tahap</option>
-                  <option>ER</option>
+               
                   <option>Screening</option>
                   <option>Pengisian identitas Kandidat</option>
                   <option>Psikotes</option>
@@ -1054,7 +1054,6 @@
     let interviewFilter = 'minggu';
 
     const STAGE_COLORS = {
-      'ER': { bg: 'bg-slate-50', header: 'text-slate-700', badge: 'bg-slate-200 text-slate-600' },
       'Screening': { bg: 'bg-amber-50', header: 'text-amber-800', badge: 'bg-amber-200 text-amber-700' },
       'Pengisian identitas Kandidat': { bg: 'bg-cyan-50', header: 'text-cyan-800', badge: 'bg-cyan-200 text-cyan-700' },
       'Psikotes': { bg: 'bg-orange-50', header: 'text-orange-800', badge: 'bg-orange-200 text-orange-700' },
@@ -1068,7 +1067,7 @@
       'Hired': { bg: 'bg-emerald-50', header: 'text-emerald-800', badge: 'bg-emerald-200 text-emerald-700' },
       'Rejected': { bg: 'bg-red-50', header: 'text-red-800', badge: 'bg-red-200 text-red-700' }
     };
-    const STAGES = ['ER', 'Screening', 'Pengisian identitas Kandidat', 'Psikotes', 'Interview HR', 'Interview User', 'Review Direksi', 'Assessment Center', 'Background Check', 'Offering', 'On Hold', 'Hired', 'Rejected'];
+    const STAGES = ['Screening', 'Pengisian identitas Kandidat', 'Psikotes', 'Interview HR', 'Interview User', 'Review Direksi', 'Assessment Center', 'Background Check', 'Offering', 'On Hold', 'Hired', 'Rejected'];
     const COLOR_MAP = { indigo: 'bg-indigo-100 text-indigo-600', pink: 'bg-pink-100 text-pink-600', emerald: 'bg-emerald-100 text-emerald-600', orange: 'bg-orange-100 text-orange-600', sky: 'bg-sky-100 text-sky-600', violet: 'bg-violet-100 text-violet-600', red: 'bg-red-100 text-red-600', amber: 'bg-amber-100 text-amber-600' };
 
     // ========== GOOGLE APPS SCRIPT API ==========
@@ -1246,7 +1245,7 @@
         const titleNorm = (job.title || '').trim().toLowerCase();
         const related = kandidatData.filter(k => (k.posisi || '').trim().toLowerCase() === titleNorm);
         job.counts = {
-          applied: related.filter(k => k.tahap === 'ER').length,
+     
           screening: related.filter(k => k.tahap === 'Screening').length,
           interview: related.filter(k => k.tahap === 'Interview HR' || k.tahap === 'Interview User').length,
           offer: related.filter(k => k.tahap === 'Offering').length,
