@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    body { font-family: 'Inter', sans-serif; }
+    body { font-family: 'Inter', sans-serif; transition: background-color 0.25s, color 0.25s; }
     .sidebar-link.active { background-color: #4f46e5; color: white; }
     .candidate-card { transition: all 0.2s; }
     .candidate-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1); }
@@ -63,6 +63,62 @@
       from { width: 100%; }
       to { width: 0%; }
     }
+
+    /* ===== DARK MODE ===== */
+    body.dark {
+      background-color: #0f172a;
+      color: #e2e8f0;
+    }
+    body.dark .bg-white { background-color: #1e293b !important; }
+    body.dark .bg-gray-50 { background-color: #0f172a !important; }
+    body.dark .bg-gray-50\/80 { background-color: #1e293b !important; }
+    body.dark .border-gray-100, body.dark .border-gray-50, body.dark .border-gray-200 {
+      border-color: #334155 !important;
+    }
+    body.dark .text-gray-900 { color: #f1f5f9 !important; }
+    body.dark .text-gray-800 { color: #e2e8f0 !important; }
+    body.dark .text-gray-700 { color: #cbd5e1 !important; }
+    body.dark .text-gray-600 { color: #94a3b8 !important; }
+    body.dark .text-gray-500 { color: #94a3b8 !important; }
+    body.dark .text-gray-400 { color: #64748b !important; }
+    body.dark .bg-indigo-50 { background-color: #312e81 !important; }
+    body.dark .bg-emerald-50 { background-color: #064e3b !important; }
+    body.dark .bg-amber-50 { background-color: #78350f !important; }
+    body.dark .bg-sky-50 { background-color: #0c4a6e !important; }
+    body.dark .bg-red-50 { background-color: #7f1d1d !important; }
+    body.dark .bg-violet-50 { background-color: #4c1d95 !important; }
+    body.dark .bg-rose-50 { background-color: #881337 !important; }
+    body.dark .bg-orange-50 { background-color: #7c2d12 !important; }
+    body.dark .bg-cyan-50 { background-color: #164e63 !important; }
+    body.dark .bg-teal-50 { background-color: #134e4a !important; }
+    body.dark .bg-yellow-50 { background-color: #713f12 !important; }
+    body.dark .bg-purple-50 { background-color: #581c87 !important; }
+    body.dark .bg-slate-100 { background-color: #334155 !important; }
+    body.dark .hover\:bg-gray-50:hover { background-color: #1e293b !important; }
+    body.dark .hover\:bg-indigo-50:hover { background-color: #312e81 !important; }
+    body.dark .hover\:bg-red-50:hover { background-color: #7f1d1d !important; }
+    body.dark input, body.dark select, body.dark textarea {
+      background-color: #1e293b !important;
+      border-color: #475569 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark .toast-item { background: #1e293b; color: #e2e8f0; }
+    body.dark aside { background-color: #1e293b !important; border-color: #334155 !important; }
+    body.dark header { background-color: #1e293b !important; border-color: #334155 !important; }
+    body.dark .divide-gray-50 > * { border-color: #334155 !important; }
+    body.dark table thead { background-color: #1e293b !important; }
+    body.dark .shadow-sm { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.3); }
+    body.dark .candidate-card { background-color: #1e293b !important; border-color: #334155 !important; }
+    body.dark #loadingOverlay .bg-white { background-color: #1e293b !important; }
+
+    /* Calendar */
+    .cal-day { min-height: 90px; }
+    .cal-event {
+      font-size: 10px; line-height: 1.2; padding: 2px 4px; border-radius: 4px;
+      margin-bottom: 2px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .score-btn { transition: all 0.15s; }
+    .score-btn.active { transform: scale(1.08); box-shadow: 0 0 0 2px #4f46e5; }
   </style>
 </head>
 <body class="bg-gray-50 role-pengaju">
@@ -238,6 +294,9 @@
           </div>
           <div class="flex items-center gap-3">
             <span id="roleBadge" class="px-3.5 py-1.5 rounded-full text-xs font-semibold">—</span>
+            <button type="button" onclick="toggleDarkMode()" class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition" title="Mode gelap / terang">
+              <i id="darkModeIcon" class="fas fa-moon text-lg"></i>
+            </button>
             <button type="button" onclick="refreshData()" class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition" title="Refresh data dari spreadsheet">
               <i id="refreshIcon" class="fas fa-sync-alt text-lg"></i>
             </button>
@@ -301,6 +360,14 @@
                 </div>
                 <p class="text-xs text-gray-400 mt-3 font-medium" id="statHiredSub">Dari data spreadsheet</p>
               </div>
+            </div>
+            <!-- Funnel / Ringkasan Tahap -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-semibold text-gray-900">Ringkasan Pipeline</h3>
+                <p class="text-xs text-gray-400" id="funnelSub">Per tahap rekrutmen</p>
+              </div>
+              <div id="dashboardFunnel" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10 gap-2"></div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -405,15 +472,29 @@
                   <option>Febrinita</option>
                   <option>Rifki</option>
                 </select>
+                <select id="filterKandidatStuck" onchange="applyKandidatFilter()" class="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                  <option value="">Semua Durasi</option>
+                  <option value="7">Stuck ≥ 7 hari</option>
+                  <option value="14">Stuck ≥ 14 hari</option>
+                  <option value="30">Stuck ≥ 30 hari</option>
+                </select>
               </div>
-              <button onclick="openTambahKandidat()" class="admin-only bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm shadow-indigo-200 transition">
-                <i class="fas fa-plus"></i> Tambah Kandidat
-              </button>
+              <div class="flex gap-2">
+                <button onclick="openBulkAction()" id="btnBulkAction" class="admin-only hidden bg-slate-700 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 transition">
+                  <i class="fas fa-tasks"></i> Bulk (<span id="bulkSelectedCount">0</span>)
+                </button>
+                <button onclick="openTambahKandidat()" class="admin-only bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm shadow-indigo-200 transition">
+                  <i class="fas fa-plus"></i> Tambah Kandidat
+                </button>
+              </div>
             </div>
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               <table class="w-full text-sm">
                 <thead class="bg-gray-50/80 text-gray-400">
                   <tr>
+                    <th class="text-left px-4 py-3.5 font-medium admin-only w-10">
+                      <input type="checkbox" id="selectAllKandidat" onchange="toggleSelectAllKandidat(this.checked)" class="rounded text-indigo-600">
+                    </th>
                     <th class="text-left px-6 py-3.5 font-medium">Kandidat</th>
                     <th class="text-left px-6 py-3.5 font-medium">Posisi</th>
                     <th class="text-left px-6 py-3.5 font-medium">Sumber</th>
@@ -445,32 +526,62 @@
           <!-- INTERVIEW -->
           <div id="page-interview" class="page-content hidden">
             <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
-              <div class="flex gap-2">
-                <button id="btnInterviewMinggu" onclick="setInterviewFilter('minggu')" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium shadow-sm shadow-indigo-200">Minggu Ini</button>
-                <button id="btnInterviewBulan" onclick="setInterviewFilter('bulan')" class="px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 bg-white">Bulan Ini</button>
-                <button id="btnInterviewSemua" onclick="setInterviewFilter('semua')" class="px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 bg-white">Semua</button>
+              <div class="flex gap-2 flex-wrap items-center">
+                <select id="filterInterviewKandidat" onchange="onInterviewFilterChange()" class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[160px]">
+                  <option value="">Semua Kandidat</option>
+                </select>
+                <select id="filterInterviewInterviewer" onchange="onInterviewFilterChange()" class="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[160px]">
+                  <option value="">Semua Interviewer</option>
+                </select>
+                <div class="w-px bg-gray-200 mx-1 hidden sm:block h-6"></div>
+                <button id="btnOutcomeProgress" onclick="setInterviewOutcomeFilter('progress')" class="px-3 py-2 bg-sky-600 text-white rounded-xl text-sm font-medium shadow-sm">In Progress</button>
+                <button id="btnOutcomeHired" onclick="setInterviewOutcomeFilter('hired')" class="px-3 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 bg-white">Hired</button>
+                <button id="btnOutcomeRejected" onclick="setInterviewOutcomeFilter('rejected')" class="px-3 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 bg-white">Rejected</button>
+                <button id="btnOutcomeAll" onclick="setInterviewOutcomeFilter('all')" class="px-3 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 bg-white">Semua Status</button>
+                <div class="w-px bg-gray-200 mx-1 hidden sm:block h-6"></div>
+                <button id="btnViewTable" onclick="setInterviewView('table')" class="px-3 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium"><i class="fas fa-list mr-1"></i>Tabel</button>
+                <button id="btnViewCalendar" onclick="setInterviewView('calendar')" class="px-3 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 bg-white"><i class="fas fa-calendar-alt mr-1"></i>Kalender</button>
               </div>
               <button onclick="openTambahInterview()" class="admin-only bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm shadow-indigo-200 transition">
                 <i class="fas fa-plus"></i> Jadwalkan Interview
               </button>
             </div>
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+
+            <!-- Table View: 1 baris per kandidat -->
+            <div id="interviewTableView" class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               <table class="w-full text-sm">
                 <thead class="bg-gray-50/80 text-gray-400">
                   <tr>
-                    <th class="text-left px-6 py-3.5 font-medium">Tanggal & Waktu</th>
                     <th class="text-left px-6 py-3.5 font-medium">Kandidat</th>
                     <th class="text-left px-6 py-3.5 font-medium">Posisi</th>
-                    <th class="text-left px-6 py-3.5 font-medium">Tipe</th>
+                    <th class="text-left px-6 py-3.5 font-medium">Tipe Terakhir</th>
+                    <th class="text-left px-6 py-3.5 font-medium">Jadwal Terakhir</th>
                     <th class="text-left px-6 py-3.5 font-medium">Interviewer</th>
                     <th class="text-left px-6 py-3.5 font-medium">Status</th>
+                    <th class="text-left px-6 py-3.5 font-medium">Sesi</th>
                     <th class="text-left px-6 py-3.5 font-medium">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50" id="interviewTableBody">
-                  <!-- diisi JS -->
+                  <!-- diisi JS: 1 baris per kandidat -->
                 </tbody>
               </table>
+            </div>
+
+            <!-- Calendar View -->
+            <div id="interviewCalendarView" class="hidden">
+              <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                  <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><i class="fas fa-chevron-left"></i></button>
+                  <h3 id="calendarMonthTitle" class="font-semibold text-gray-900 text-lg">—</h3>
+                  <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="grid grid-cols-7 border-b border-gray-100 text-center text-xs font-semibold text-gray-400 py-2">
+                  <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                </div>
+                <div id="calendarGrid" class="grid grid-cols-7"></div>
+              </div>
+              <p class="text-xs text-gray-400 mt-3 text-center">Klik event untuk melihat detail interview</p>
             </div>
           </div>
 
@@ -649,9 +760,15 @@
             <option>Assessment Center</option>
           </select>
         </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Interviewer *</label>
-          <input type="text" id="newIntInterviewer" required placeholder="Nama interviewer" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Interviewer *</label>
+            <input type="text" id="newIntInterviewer" required placeholder="Nama interviewer" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">No. WA Interviewer</label>
+            <input type="tel" id="newIntInterviewerWA" placeholder="08..." class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1.5">Status *</label>
@@ -659,6 +776,22 @@
             <option>Pending</option>
             <option>Confirmed</option>
           </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Skor Rekomendasi (opsional)</label>
+          <div class="flex gap-2 flex-wrap" id="newIntScoreGroup">
+            <button type="button" data-score="1" onclick="selectScore('new',1)" class="score-btn flex-1 min-w-[60px] px-2 py-2 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-red-50">1 · Tidak</button>
+            <button type="button" data-score="2" onclick="selectScore('new',2)" class="score-btn flex-1 min-w-[60px] px-2 py-2 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-orange-50">2 · Kurang</button>
+            <button type="button" data-score="3" onclick="selectScore('new',3)" class="score-btn flex-1 min-w-[60px] px-2 py-2 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-amber-50">3 · Cukup</button>
+            <button type="button" data-score="4" onclick="selectScore('new',4)" class="score-btn flex-1 min-w-[60px] px-2 py-2 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-emerald-50">4 · Rekom</button>
+            <button type="button" data-score="5" onclick="selectScore('new',5)" class="score-btn flex-1 min-w-[60px] px-2 py-2 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-indigo-50">5 · Sangat</button>
+          </div>
+          <input type="hidden" id="newIntScore" value="">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Catatan Interview</label>
+          <textarea id="newIntNotes" rows="5" placeholder="Tulis penilaian (opsional), misalnya:&#10;• Kekuatan kandidat&#10;• Area pengembangan&#10;• Rekomendasi" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
+          <p class="text-[10px] text-gray-400 mt-1">Seperti ulasan Google — detail memudahkan pembaca rapot.</p>
         </div>
         <div class="flex gap-3 pt-2">
           <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-medium transition">Simpan Jadwal</button>
@@ -707,9 +840,15 @@
             <option>Assessment Center</option>
           </select>
         </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Interviewer</label>
-          <input type="text" id="editIntInterviewer" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Interviewer</label>
+            <input type="text" id="editIntInterviewer" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">No. WA Interviewer</label>
+            <input type="tel" id="editIntInterviewerWA" placeholder="08..." class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1.5">Status *</label>
@@ -718,11 +857,46 @@
             <option>Confirmed</option>
           </select>
         </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Skor Rekomendasi</label>
+          <div class="flex gap-2 flex-wrap" id="editIntScoreGroup">
+            <button type="button" data-score="1" onclick="selectScore('edit',1)" class="score-btn flex-1 min-w-[60px] px-2 py-2 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-red-50">1 · Tidak</button>
+            <button type="button" data-score="2" onclick="selectScore('edit',2)" class="score-btn flex-1 min-w-[60px] px-2 py-2 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-orange-50">2 · Kurang</button>
+            <button type="button" data-score="3" onclick="selectScore('edit',3)" class="score-btn flex-1 min-w-[60px] px-2 py-2 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-amber-50">3 · Cukup</button>
+            <button type="button" data-score="4" onclick="selectScore('edit',4)" class="score-btn flex-1 min-w-[60px] px-2 py-2 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-emerald-50">4 · Rekom</button>
+            <button type="button" data-score="5" onclick="selectScore('edit',5)" class="score-btn flex-1 min-w-[60px] px-2 py-2 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-indigo-50">5 · Sangat</button>
+          </div>
+          <input type="hidden" id="editIntScore" value="">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Catatan / Ulasan Interview</label>
+          <textarea id="editIntNotes" rows="5" placeholder="Tulis penilaian secara jelas, misalnya:&#10;• Kekuatan kandidat&#10;• Area yang perlu dikembangkan&#10;• Rekomendasi keseluruhan" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
+          <p class="text-[10px] text-gray-400 mt-1">Seperti ulasan — tulis detail agar mudah dibaca di rapot kandidat.</p>
+        </div>
         <div class="flex gap-3 pt-2">
           <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-medium transition">Simpan Perubahan</button>
           <button type="button" onclick="closeEditInterview()" class="px-5 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50">Batal</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal Riwayat Interview per Kandidat -->
+  <div id="modalInterviewHistory" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-semibold text-gray-900 text-lg" id="intHistTitle">Riwayat Interview</h3>
+          <p class="text-xs text-gray-400 mt-0.5" id="intHistSub">—</p>
+        </div>
+        <button onclick="closeInterviewHistory()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="intHistBody" class="p-5 overflow-y-auto flex-1 space-y-3"></div>
+      <div class="px-6 py-3 border-t border-gray-50 shrink-0 admin-only">
+        <button type="button" onclick="openTambahInterviewForCurrentHist()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-medium">
+          <i class="fas fa-plus mr-1.5"></i>Tambah Sesi Interview
+        </button>
+      </div>
     </div>
   </div>
 
@@ -791,7 +965,7 @@
 
   <!-- Modal Detail Kandidat -->
   <div id="modalDetailKandidat" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-gray-100">
+    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-gray-100 max-h-[90vh] overflow-y-auto">
       <div class="px-6 pt-6 pb-4 bg-gradient-to-br from-indigo-50 via-white to-sky-50">
         <div class="flex items-start justify-between">
           <div class="flex items-center gap-4">
@@ -852,15 +1026,30 @@
             <a id="detailKanCv" href="#" target="_blank" rel="noopener" class="text-sm text-indigo-600 hover:underline truncate block">Buka CV</a>
           </div>
         </div>
+        <div id="detailKanDocsWrap" class="hidden space-y-2">
+          <p class="text-[10px] uppercase tracking-wide text-gray-400 font-medium px-1">Dokumen</p>
+          <div id="detailKanDocsList" class="space-y-1.5"></div>
+        </div>
+        <div id="detailKanHistoryWrap" class="hidden">
+          <p class="text-[10px] uppercase tracking-wide text-indigo-400 font-medium mb-2 px-1">Riwayat Tahap</p>
+          <div id="detailKanHistoryList" class="relative pl-4 space-y-0 max-h-56 overflow-y-auto border-l-2 border-indigo-100 ml-2"></div>
+        </div>
+        <div id="detailKanRapotWrap" class="hidden">
+          <p class="text-[10px] uppercase tracking-wide text-violet-400 font-medium mb-2 px-1">Rapot Interview</p>
+          <div id="detailKanRapotList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
       </div>
-      <div class="px-6 pb-6 flex gap-3">
-        <a id="detailKanWhatsApp" href="#" target="_blank" rel="noopener" class="hidden flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-medium transition text-center">
+      <div class="px-6 pb-6 flex gap-3 flex-wrap">
+        <a id="detailKanWhatsApp" href="#" target="_blank" rel="noopener" class="hidden flex-1 min-w-[120px] bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-medium transition text-center">
           <i class="fab fa-whatsapp mr-1.5"></i>WhatsApp
         </a>
-        <button type="button" onclick="openEditKandidatFromDetail()" class="admin-only flex-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2.5 rounded-xl text-sm font-medium transition">
+        <button type="button" onclick="openSendWAFromDetail()" class="admin-only flex-1 min-w-[120px] border border-emerald-200 text-emerald-600 hover:bg-emerald-50 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fas fa-file-alt mr-1.5"></i>Template
+        </button>
+        <button type="button" onclick="openEditKandidatFromDetail()" class="admin-only flex-1 min-w-[100px] border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2.5 rounded-xl text-sm font-medium transition">
           <i class="fas fa-edit mr-1.5"></i>Edit
         </button>
-        <button type="button" onclick="closeDetailKandidat()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-medium transition shadow-sm shadow-indigo-200">Tutup</button>
+        <button type="button" onclick="closeDetailKandidat()" class="flex-1 min-w-[100px] bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-medium transition shadow-sm shadow-indigo-200">Tutup</button>
       </div>
       <input type="hidden" id="detailKanId">
     </div>
@@ -1043,6 +1232,142 @@
     </div>
   </div>
 
+  <!-- Modal Kirim WhatsApp -->
+  <div id="modalSendWA" class="fixed inset-0 bg-black/40 z-[260] hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div>
+          <h3 class="font-semibold text-gray-900 text-lg">Template WhatsApp</h3>
+          <p class="text-xs text-gray-400 mt-0.5">Pilih template, penerima, lalu buka WA</p>
+        </div>
+        <button onclick="closeSendWA()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Penerima</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-center gap-2 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
+              <input type="radio" name="waAudience" id="waAudienceKandidat" value="kandidat" checked onchange="onWAAudienceChange()" class="text-indigo-600">
+              <span class="text-sm text-gray-700">Ke Kandidat</span>
+            </label>
+            <label class="flex items-center gap-2 p-3 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
+              <input type="radio" name="waAudience" id="waAudienceInterviewer" value="interviewer" onchange="onWAAudienceChange()" class="text-indigo-600">
+              <span class="text-sm text-gray-700">Ke Interviewer</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Template</label>
+          <select id="waTemplate" onchange="applyWATemplate()" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <optgroup label="Undangan ke Kandidat" id="waTplGroupKandidat">
+              <option value="psikotes">Undangan Psikotes</option>
+              <option value="interview_hr">Undangan Interview HR</option>
+              <option value="interview_user">Undangan Interview User</option>
+              <option value="assessment">Undangan Assessment Center</option>
+              <option value="offering">Offering Letter</option>
+              <option value="reject">Penolakan (Soft Reject)</option>
+              <option value="reminder">Reminder Jadwal</option>
+              <option value="dokumen">Minta Dokumen</option>
+              <option value="custom">Custom</option>
+            </optgroup>
+            <optgroup label="Notifikasi ke Interviewer" id="waTplGroupInterviewer" class="hidden">
+              <option value="int_lanjut">Kandidat Lanjut Tahap</option>
+              <option value="int_gagal">Kandidat Tidak Lolos</option>
+              <option value="int_jadwal">Info Jadwal Interview</option>
+              <option value="custom">Custom</option>
+            </optgroup>
+          </select>
+        </div>
+        <div id="waPhoneKandidatWrap">
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">No. WA Kandidat</label>
+          <input type="tel" id="waPhoneKandidat" placeholder="08... / 62..." class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div id="waPhoneInterviewerWrap" class="hidden space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-sm font-medium text-gray-700">Pilih Interviewer tersimpan</label>
+              <button type="button" onclick="openManageInterviewers()" class="text-xs text-indigo-600 hover:underline font-medium">Kelola daftar</button>
+            </div>
+            <select id="waInterviewerSelect" onchange="onInterviewerSelect()" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">— Pilih atau isi manual —</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">No. WA Interviewer (manual)</label>
+            <input type="tel" id="waPhoneInterviewer" placeholder="08... / 62..." class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Isi Pesan (bisa diedit)</label>
+          <textarea id="waMessage" rows="9" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono text-xs leading-relaxed"></textarea>
+        </div>
+        <div class="flex gap-3 pt-1">
+          <button type="button" onclick="executeSendWA()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-sm font-medium transition">
+            <i class="fab fa-whatsapp mr-1.5"></i>Buka WhatsApp
+          </button>
+          <button type="button" onclick="closeSendWA()" class="px-5 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50">Batal</button>
+        </div>
+        <p class="text-[10px] text-gray-400 text-center">Pesan dibuka di WhatsApp — Anda tetap review sebelum kirim.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Interviewer WA -->
+  <div id="modalManageInterviewers" class="fixed inset-0 bg-black/40 z-[270] hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-gray-900 text-lg">Daftar Interviewer</h3>
+          <p class="text-xs text-gray-400">Nama · Jabatan · No. WA</p>
+        </div>
+        <button onclick="closeManageInterviewers()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-4 space-y-3 border-b border-gray-50">
+        <input type="text" id="newIntvNama" placeholder="Nama" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm">
+        <input type="text" id="newIntvJabatan" placeholder="Jabatan (opsional)" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm">
+        <input type="tel" id="newIntvWA" placeholder="No. WA" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm">
+        <button type="button" onclick="addInterviewerContact()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm font-medium">Tambah</button>
+      </div>
+      <div id="interviewerContactList" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Modal Bulk Action -->
+  <div id="modalBulkAction" class="fixed inset-0 bg-black/40 z-[260] hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="font-semibold text-gray-900 text-lg">Bulk Action</h3>
+        <button onclick="closeBulkAction()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-gray-500"><span id="bulkCount">0</span> kandidat dipilih</p>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Aksi</label>
+          <select id="bulkActionType" onchange="onBulkActionTypeChange()" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm">
+            <option value="tahap">Pindah Tahap</option>
+            <option value="recruiter">Assign Recruiter</option>
+            <option value="delete">Hapus</option>
+          </select>
+        </div>
+        <div id="bulkTahapWrap">
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Tahap tujuan</label>
+          <select id="bulkTahap" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm"></select>
+        </div>
+        <div id="bulkRecruiterWrap" class="hidden">
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Recruiter</label>
+          <select id="bulkRecruiter" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm">
+            <option>Febrinita</option>
+            <option>Rifki</option>
+          </select>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="executeBulkAction()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-medium">Jalankan</button>
+          <button type="button" onclick="closeBulkAction()" class="px-5 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ========== DATA (kosong — diisi dari Google Sheet via API) ==========
     let lowonganData = [];
@@ -1072,7 +1397,7 @@
 
     // ========== GOOGLE APPS SCRIPT API ==========
     // GANTI URL di bawah dengan URL Web App Anda (yang berakhiran /exec)
-    const API_URL = 'https://script.google.com/macros/s/AKfycbz9eDklmIYBCm6PCHZvNEYHDTiot5YVkfnBoUf7QqVujm_z2_oE9FZxelnlUr7sJ-1c7Q/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw1qTBavvjbjMbOLhklAHiSjMyq1R5xZfIpVVYpUMTReZyOKDR72qMzS2Zg3_kOTLkSdQ/exec';
 
     async function apiRequest(payload) {
       try {
@@ -1191,12 +1516,14 @@
               cv: row.cv || '',
               posisi: row.posisi || '',
               sumber: row.sumber || '',
-              tahap: row.tahap || 'ER',
+              tahap: row.tahap || 'Screening',
               recruiter: row.recruiter || '',
               exp: Number(row.exp) || 0,
               tanggal: row.tanggal || '',
               initials: row.initials || (row.nama ? row.nama.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() : '??'),
-              color: row.color || 'indigo'
+              color: row.color || 'indigo',
+              docs: Array.isArray(row.docs) ? row.docs : (row.cv ? [{ name: 'CV', url: row.cv }] : []),
+              stageHistory: parseStageHistory(row.stageHistory, row.tahap || 'Screening', row.tanggal || '', row.recruiter || '')
             }))
           : [];
         interviewData = Array.isArray(data.interview)
@@ -1223,12 +1550,16 @@
                 durasi: Number(row.durasi) || 60,
                 tipe: row.tipe || '',
                 interviewer: row.interviewer || '',
-                status: row.status || 'Pending'
+                interviewerWA: row.interviewerWA || '',
+                status: row.status || 'Pending',
+                score: row.score ? Number(row.score) : null,
+                notes: row.notes || ''
               };
             })
           : [];
         // Hitung ulang jumlah kandidat & progress dari data kandidat (sumber kebenaran)
         syncLowonganCountsFromData();
+        fetchInterviewersFromSheet().catch(() => {});
         return { ok: true };
       } catch (err) {
         console.warn('Gagal load dari Sheets:', err);
@@ -1292,6 +1623,210 @@
 
     async function apiDelete(sheet, id) {
       return apiRequest({ action: 'delete', sheet, id });
+    }
+
+    let interviewOutcomeFilter = 'progress'; // progress | hired | rejected | all
+
+    function parseStageHistory(raw, currentTahap, tanggal, by) {
+      let list = [];
+      if (Array.isArray(raw)) list = raw;
+      else if (typeof raw === 'string' && raw.trim()) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) list = parsed;
+        } catch (_) { list = []; }
+      }
+      list = list.filter(h => h && h.tahap).map(h => ({
+        tahap: String(h.tahap),
+        date: h.date || h.tanggal || '',
+        by: h.by || h.recruiter || '',
+        note: h.note || ''
+      }));
+      if (!list.length && currentTahap) {
+        list = [{ tahap: currentTahap, date: tanggal || new Date().toISOString().slice(0, 10), by: by || '', note: 'Status awal' }];
+      }
+      return list;
+    }
+
+    function formatStageHistoryDate(val) {
+      if (!val) return '—';
+      const t = (typeof normalizeDate === 'function' ? normalizeDate(val) : '') || String(val);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(t)) {
+        const d = new Date(t + 'T00:00:00');
+        if (!isNaN(d.getTime())) return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+      return String(val);
+    }
+
+    function isGenericActorName(name) {
+      const n = String(name || '').trim().toLowerCase();
+      return !n || ['tim rekrutmen', 'admin', 'haloo!!', 'pengaju', 'as viewer'].includes(n);
+    }
+
+    function resolveStageActor(k, tahap, preferred) {
+      if (preferred && !isGenericActorName(preferred)) return String(preferred).trim();
+      // Tahap interview → pakai interviewer dari sesi terkait (paling baru)
+      const tipeMap = {
+        'Interview HR': 'HR',
+        'Interview User': 'User',
+        'Assessment Center': 'Assessment Center'
+      };
+      if (k && tipeMap[tahap]) {
+        const tipe = tipeMap[tahap];
+        const related = interviewData
+          .filter(i => {
+            const matchId = k.id && i.kandidatId === k.id;
+            const matchName = (i.kandidat || '').trim().toLowerCase() === (k.nama || '').trim().toLowerCase();
+            return (matchId || matchName) && i.tipe === tipe && i.interviewer;
+          })
+          .sort((a, b) => {
+            const da = (normalizeDate(a.tanggal) || '') + (normalizeTime(a.waktu) || '');
+            const db = (normalizeDate(b.tanggal) || '') + (normalizeTime(b.waktu) || '');
+            return db.localeCompare(da);
+          });
+        if (related[0] && related[0].interviewer) return String(related[0].interviewer).trim();
+      }
+      // Prefer recruiter kandidat
+      if (k && k.recruiter && !isGenericActorName(k.recruiter)) return String(k.recruiter).trim();
+      if (preferred && !isGenericActorName(preferred)) return String(preferred).trim();
+      if (typeof currentUser !== 'undefined' && currentUser.name && !isGenericActorName(currentUser.name)) {
+        return String(currentUser.name).trim();
+      }
+      return (k && k.recruiter) ? String(k.recruiter).trim() : '';
+    }
+
+    function appendStageHistory(k, tahap, by, note) {
+      if (!k) return;
+      if (!Array.isArray(k.stageHistory)) k.stageHistory = [];
+      const last = k.stageHistory[k.stageHistory.length - 1];
+      if (last && last.tahap === tahap) {
+        // update actor jika sebelumnya generic / kosong
+        const actor = resolveStageActor(k, tahap, by);
+        if (actor && isGenericActorName(last.by)) last.by = actor;
+        return;
+      }
+      const actor = resolveStageActor(k, tahap, by);
+      // Screening: note "Kandidat ditambahkan"; tahap lain: tanpa "Dari ..."
+      let finalNote = note || '';
+      if (tahap === 'Screening' && !finalNote) finalNote = 'Kandidat ditambahkan';
+      if (finalNote && /^Dari\s/i.test(finalNote)) finalNote = '';
+      if (finalNote && /jadwal interview/i.test(finalNote)) finalNote = '';
+      if (finalNote && /^Bulk:/i.test(finalNote)) finalNote = '';
+      k.stageHistory.push({
+        tahap,
+        date: new Date().toISOString().slice(0, 10),
+        by: actor,
+        note: finalNote
+      });
+    }
+
+    // Update actor di history setelah interview tersimpan (nama interviewer)
+    function updateStageHistoryActorFromInterview(k, tahap, interviewer) {
+      if (!k || !interviewer || isGenericActorName(interviewer)) return;
+      if (!Array.isArray(k.stageHistory)) return;
+      const tipeMap = {
+        'HR': 'Interview HR',
+        'User': 'Interview User',
+        'Assessment Center': 'Assessment Center'
+      };
+      const targetTahap = tipeMap[tahap] || tahap;
+      for (let i = k.stageHistory.length - 1; i >= 0; i--) {
+        if (k.stageHistory[i].tahap === targetTahap) {
+          k.stageHistory[i].by = String(interviewer).trim();
+          apiUpdate('kandidat', k.id, { stageHistory: k.stageHistory }).catch(console.warn);
+          break;
+        }
+      }
+    }
+
+    function resolveKandidatForGroup(g) {
+      if (!g) return null;
+      if (g.kandidatId) {
+        const byId = kandidatData.find(k => k.id === g.kandidatId);
+        if (byId) return byId;
+      }
+      const name = (g.kandidat || '').trim().toLowerCase();
+      if (!name) return null;
+      return kandidatData.find(k => (k.nama || '').trim().toLowerCase() === name) || null;
+    }
+
+    function resolveKandidatForInterview(i) {
+      if (!i) return null;
+      if (i.kandidatId) {
+        const byId = kandidatData.find(k => k.id === i.kandidatId);
+        if (byId) return byId;
+      }
+      const name = (i.kandidat || '').trim().toLowerCase();
+      if (!name) return null;
+      return kandidatData.find(k => (k.nama || '').trim().toLowerCase() === name) || null;
+    }
+
+    function getCandidateOutcome(k) {
+      if (!k) return 'progress';
+      if (k.tahap === 'Hired') return 'hired';
+      if (k.tahap === 'Rejected') return 'rejected';
+      return 'progress';
+    }
+
+    function getGroupOutcome(g) {
+      return getCandidateOutcome(resolveKandidatForGroup(g));
+    }
+
+    function getInterviewOutcome(i) {
+      return getCandidateOutcome(resolveKandidatForInterview(i));
+    }
+
+    function filterGroupsByOutcome(groups) {
+      if (interviewOutcomeFilter === 'all') return groups;
+      return groups.filter(g => getGroupOutcome(g) === interviewOutcomeFilter);
+    }
+
+    function filterInterviewsByOutcome(list) {
+      if (interviewOutcomeFilter === 'all') return list;
+      return list.filter(i => getInterviewOutcome(i) === interviewOutcomeFilter);
+    }
+
+    function syncInterviewStatusWithCandidate(k) {
+      if (!k) return;
+      const related = interviewData.filter(i =>
+        i.kandidatId === k.id ||
+        (i.kandidat || '').trim().toLowerCase() === (k.nama || '').trim().toLowerCase()
+      );
+      related.forEach(i => {
+        if (k.tahap === 'Hired' || k.tahap === 'Rejected') {
+          if (i.status !== k.tahap) {
+            i.status = k.tahap;
+            if (i.id) apiUpdate('interview', i.id, { status: k.tahap }).catch(console.warn);
+          }
+        }
+      });
+    }
+
+    function setInterviewOutcomeFilter(f) {
+      interviewOutcomeFilter = f || 'progress';
+      const map = {
+        progress: 'btnOutcomeProgress',
+        hired: 'btnOutcomeHired',
+        rejected: 'btnOutcomeRejected',
+        all: 'btnOutcomeAll'
+      };
+      Object.keys(map).forEach(key => {
+        const btn = document.getElementById(map[key]);
+        if (!btn) return;
+        if (key === interviewOutcomeFilter) {
+          const color = key === 'hired' ? 'bg-emerald-600' : key === 'rejected' ? 'bg-red-600' : key === 'progress' ? 'bg-sky-600' : 'bg-indigo-600';
+          btn.className = `px-3 py-2 ${color} text-white rounded-xl text-sm font-medium shadow-sm`;
+        } else {
+          btn.className = 'px-3 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 bg-white';
+        }
+      });
+      if (typeof interviewViewMode !== 'undefined' && interviewViewMode === 'calendar') renderCalendar();
+      else renderInterview();
+    }
+
+    function onInterviewFilterChange() {
+      if (typeof interviewViewMode !== 'undefined' && interviewViewMode === 'calendar') renderCalendar();
+      else renderInterview();
     }
 
     // Normalisasi tanggal/waktu dari Google Sheets (hindari 1899-12-30, dll.)
@@ -1681,7 +2216,10 @@
       if (pageId === 'lowongan') renderLowongan();
       if (pageId === 'kandidat') renderKandidat();
       if (pageId === 'pipeline') renderPipeline();
-      if (pageId === 'interview') renderInterview();
+      if (pageId === 'interview') {
+        if (interviewViewMode === 'calendar') renderCalendar();
+        else renderInterview();
+      }
       if (pageId === 'dashboard') renderDashboard();
     }
 
@@ -1704,12 +2242,12 @@
       const tbody = document.getElementById('kandidatTableBody');
       const data = filtered !== null ? filtered : kandidatData;
       if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400 py-10">Tidak ada kandidat.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-400 py-10">Tidak ada kandidat.</td></tr>';
+        updateBulkButton();
         return;
       }
       tbody.innerHTML = data.map(k => {
         const tahapClass = {
-          'ER': 'bg-slate-100 text-slate-600',
           'Screening': 'bg-amber-50 text-amber-600',
           'Pengisian identitas Kandidat': 'bg-cyan-50 text-cyan-600',
           'Psikotes': 'bg-orange-50 text-orange-600',
@@ -1724,8 +2262,12 @@
           'Rejected': 'bg-red-50 text-red-600'
         }[k.tahap] || 'bg-gray-100 text-gray-600';
         const kontak = [k.email, k.telepon].filter(Boolean).join(' · ') || '—';
+        const checked = selectedKandidatIds.has(k.id) ? 'checked' : '';
         return `
         <tr class="hover:bg-gray-50/50">
+          <td class="px-4 py-4 admin-only">
+            <input type="checkbox" class="kandidat-check rounded text-indigo-600" data-id="${k.id}" ${checked} onchange="toggleKandidatSelect(${k.id}, this.checked)">
+          </td>
           <td class="px-6 py-4">
             <div class="flex items-center gap-3">
               <div class="w-9 h-9 rounded-full ${COLOR_MAP[k.color] || 'bg-gray-100 text-gray-600'} flex items-center justify-center font-semibold text-xs">${k.initials}</div>
@@ -1747,6 +2289,7 @@
           </td>
         </tr>`;
       }).join('');
+      updateBulkButton();
     }
 
     function applyKandidatFilter() {
@@ -1754,15 +2297,32 @@
       const posisi = document.getElementById('filterKandidatPosisi')?.value || '';
       const tahap = document.getElementById('filterKandidatTahap')?.value || '';
       const recruiter = document.getElementById('filterKandidatRecruiter')?.value || '';
+      const stuck = document.getElementById('filterKandidatStuck')?.value || '';
       let data = [...kandidatData];
       if (search) data = data.filter(k =>
         k.nama.toLowerCase().includes(search) ||
         (k.email || '').toLowerCase().includes(search) ||
-        (k.telepon || '').toLowerCase().includes(search)
+        (k.telepon || '').toLowerCase().includes(search) ||
+        (k.posisi || '').toLowerCase().includes(search)
       );
       if (posisi) data = data.filter(k => k.posisi === posisi);
       if (tahap) data = data.filter(k => k.tahap === tahap);
       if (recruiter) data = data.filter(k => (k.recruiter || '') === recruiter);
+      if (stuck) {
+        const days = parseInt(stuck);
+        const now = new Date();
+        data = data.filter(k => {
+          if (!k.tanggal || ['Hired', 'Rejected'].includes(k.tahap)) return false;
+          // coba parse tanggal id-ID atau ISO
+          let d = new Date(k.tanggal);
+          if (isNaN(d.getTime())) {
+            // format "7 Des 2026" dll — fallback skip
+            return false;
+          }
+          const diff = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+          return diff >= days;
+        });
+      }
       renderKandidat(data);
     }
 
@@ -1777,7 +2337,6 @@
       document.getElementById('detailKanPosisi').textContent = k.posisi || '—';
       const tahapEl = document.getElementById('detailKanTahap');
       const tahapClass = {
-        'ER': 'bg-slate-100 text-slate-600',
         'Screening': 'bg-amber-50 text-amber-700',
         'Pengisian identitas Kandidat': 'bg-cyan-50 text-cyan-700',
         'Psikotes': 'bg-orange-50 text-orange-700',
@@ -1823,6 +2382,96 @@
       } else {
         waBtn.href = '#';
         waBtn.classList.add('hidden');
+      }
+      // Documents
+      const docsWrap = document.getElementById('detailKanDocsWrap');
+      const docsList = document.getElementById('detailKanDocsList');
+      const docs = Array.isArray(k.docs) ? k.docs : [];
+      if (docs.length) {
+        docsList.innerHTML = docs.map(d => `
+          <a href="${d.url || '#'}" target="_blank" rel="noopener" class="flex items-center gap-2 p-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-sm text-indigo-600">
+            <i class="fas fa-file-alt text-gray-400"></i>
+            <span class="truncate">${d.name || d.url || 'Dokumen'}</span>
+          </a>`).join('');
+        docsWrap.classList.remove('hidden');
+      } else {
+        docsWrap.classList.add('hidden');
+      }
+      // Riwayat tahap yang sudah dilalui
+      const histWrap = document.getElementById('detailKanHistoryWrap');
+      const histList = document.getElementById('detailKanHistoryList');
+      let history = Array.isArray(k.stageHistory) ? [...k.stageHistory] : [];
+      if (!history.length) {
+        history = [{ tahap: k.tahap || 'Screening', date: k.tanggal || '', by: k.recruiter || '', note: 'Status saat ini' }];
+      }
+      const lastHist = history[history.length - 1];
+      if (lastHist && lastHist.tahap !== k.tahap) {
+        history.push({ tahap: k.tahap, date: new Date().toISOString().slice(0, 10), by: k.recruiter || '', note: '' });
+      }
+      histList.innerHTML = history.map((h, idx) => {
+        const isLast = idx === history.length - 1;
+        const sc = STAGE_COLORS[h.tahap] || { badge: 'bg-gray-100 text-gray-600' };
+        const tgl = formatStageHistoryDate(h.date);
+        // Person: recruiter/interviewer — jangan tampilkan nama generik
+        let person = resolveStageActor(k, h.tahap, h.by);
+        if (isGenericActorName(person)) person = '';
+        // Screening: tampilkan "Kandidat ditambahkan"; tahap lain: nama orang
+        let sub = '';
+        if (h.tahap === 'Screening' || (h.note && /kandidat ditambahkan/i.test(h.note))) {
+          sub = 'Kandidat ditambahkan';
+          if (person) sub += ` · ${person}`;
+        } else if (person) {
+          sub = person;
+        } else if (h.note && !/^Dari\s/i.test(h.note) && !/^Bulk:/i.test(h.note)) {
+          sub = h.note;
+        }
+        return `<div class="relative pb-4 last:pb-1">
+          <span class="absolute -left-[21px] top-1.5 w-3 h-3 rounded-full border-2 ${isLast ? 'border-indigo-500 bg-indigo-500' : 'border-indigo-300 bg-white'}"></span>
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${sc.badge}">${h.tahap}</span>
+              ${sub ? `<p class="text-[11px] text-gray-500 mt-1">${sub}</p>` : ''}
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-[11px] text-gray-500">${tgl}</p>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      if (histWrap) histWrap.classList.remove('hidden');
+
+      // Rapot Interview (history semua skor & notes)
+      const rapotWrap = document.getElementById('detailKanRapotWrap');
+      const rapotList = document.getElementById('detailKanRapotList');
+      const relatedInt = interviewData
+        .filter(i => i.kandidatId === k.id && (i.score || i.notes))
+        .sort((a, b) => {
+          const da = (normalizeDate(a.tanggal) || '') + (normalizeTime(a.waktu) || '');
+          const db = (normalizeDate(b.tanggal) || '') + (normalizeTime(b.waktu) || '');
+          return db.localeCompare(da);
+        });
+      if (relatedInt.length) {
+        rapotList.innerHTML = relatedInt.map(i => {
+          const tgl = formatInterviewDateDisplay(normalizeDate(i.tanggal));
+          const stars = i.score ? renderStars(i.score) : '<span class="text-xs text-gray-400">Belum dinilai</span>';
+          return `<div class="p-4 rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold shrink-0">${(i.interviewer || 'I').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <p class="text-sm font-semibold text-gray-900">${i.interviewer || 'Interviewer'}</p>
+                  <span class="text-[10px] text-gray-400">${tgl}</span>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-0.5">${i.tipe || 'Interview'} · ${i.status || ''}</p>
+                <div class="mt-1.5 flex items-center gap-2">${stars}${i.score ? `<span class="text-[11px] text-gray-500">${SCORE_LABELS[i.score] || ''}</span>` : ''}</div>
+                ${i.notes ? `<p class="mt-2 text-sm text-gray-700 leading-relaxed whitespace-pre-line">${i.notes}</p>` : '<p class="mt-2 text-xs text-gray-400 italic">Tidak ada catatan</p>'}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+        rapotWrap.classList.remove('hidden');
+      } else {
+        rapotWrap.classList.add('hidden');
       }
       document.getElementById('modalDetailKandidat').classList.remove('hidden');
       document.getElementById('modalDetailKandidat').classList.add('flex');
@@ -1883,12 +2532,24 @@
       const oldTahap = k.tahap;
       k.tahap = newTahap;
       k.initials = nama.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+      if (oldTahap !== newTahap) {
+        appendStageHistory(k, newTahap, k.recruiter || currentUser.name || '', '');
+        if (newTahap === 'Hired' || newTahap === 'Rejected') syncInterviewStatusWithCandidate(k);
+      }
       apiUpdate('kandidat', k.id, {
         nama: k.nama, email: k.email, telepon: k.telepon, cv: k.cv, posisi: k.posisi,
-        sumber: k.sumber, exp: k.exp, recruiter: k.recruiter, tahap: k.tahap, initials: k.initials
+        sumber: k.sumber, exp: k.exp, recruiter: k.recruiter, tahap: k.tahap, initials: k.initials,
+        stageHistory: k.stageHistory || []
       }).catch(console.warn);
-      if (oldTahap !== newTahap) syncLowonganCounts();
-      else { renderKandidat(); renderPipeline(); renderDashboard(); }
+      if (oldTahap !== newTahap) {
+        syncLowonganCounts();
+        renderInterview();
+        if (typeof interviewViewMode !== 'undefined' && interviewViewMode === 'calendar') renderCalendar();
+      } else {
+        renderKandidat();
+        renderPipeline();
+        renderDashboard();
+      }
       closeEditKandidat();
       showToast('Data kandidat diperbarui', 'success');
     }
@@ -1933,12 +2594,18 @@
         cv: document.getElementById('newKanCv').value || '',
         posisi: posisi,
         sumber: document.getElementById('newKanSumber').value,
-        tahap: 'ER',
+        tahap: 'Screening',
         recruiter: document.getElementById('newKanRecruiter').value || currentUser.name || 'Febrinita',
         exp: parseInt(document.getElementById('newKanExp').value) || 0,
         tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
         initials,
-        color: colors[newId % colors.length]
+        color: colors[newId % colors.length],
+        stageHistory: [{
+          tahap: 'Screening',
+          date: new Date().toISOString().slice(0, 10),
+          by: document.getElementById('newKanRecruiter').value || currentUser.name || 'Febrinita',
+          note: 'Kandidat ditambahkan'
+        }]
       };
       kandidatData.unshift(newKan);
       apiCreate('kandidat', newKan).catch(console.warn);
@@ -2055,18 +2722,29 @@
             <span class="${sc.badge} text-xs px-2 py-0.5 rounded-full font-medium shrink-0">${items.length}</span>
           </div>
           <div class="space-y-2 min-h-[60px]">
-            ${items.map(k => `
+            ${items.map(k => {
+              const lastScore = interviewData.filter(i => i.kandidatId === k.id && i.score).sort((a,b) => (b.id||0)-(a.id||0))[0];
+              const scoreBadge = lastScore ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 mt-1">${lastScore.score}/5 · ${lastScore.tipe || 'Int.'}</span>` : '';
+              return `
               <div class="candidate-card bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                <p class="font-medium text-sm text-gray-900">${k.nama}</p>
-                <p class="text-xs text-gray-400 mt-1">${k.exp} tahun exp • ${k.posisi}</p>
+                <div class="flex items-start justify-between gap-1">
+                  <div class="min-w-0">
+                    <p class="font-medium text-sm text-gray-900 truncate">${k.nama}</p>
+                    <p class="text-xs text-gray-400 mt-1">${k.exp} tahun exp • ${k.posisi}</p>
+                    ${scoreBadge}
+                  </div>
+                  <button onclick="viewKandidat(${k.id})" class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Lihat detail & rapot">
+                    <i class="fas fa-eye text-xs"></i>
+                  </button>
+                </div>
                 <div class="mt-2 admin-only">
                   <select onchange="moveCandidateToStage(${k.id}, this.value)" class="w-full text-xs border border-gray-200 rounded-lg px-2 py-1.5 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-indigo-400">
                     <option value="">Pindah ke...</option>
                     ${STAGES.filter(s => s !== stage).map(s => `<option value="${s}">${s}</option>`).join('')}
                   </select>
                 </div>
-              </div>
-            `).join('') || '<p class="text-xs text-gray-400 text-center py-4">Kosong</p>'}
+              </div>`;
+            }).join('') || '<p class="text-xs text-gray-400 text-center py-4">Kosong</p>'}
           </div>
         </div>`;
       }).join('');
@@ -2135,11 +2813,17 @@
       if (!k || k.tahap === newStage) return;
       const oldStage = k.tahap;
       k.tahap = newStage;
-      apiUpdate('kandidat', k.id, { tahap: newStage }).catch(console.warn);
+      appendStageHistory(k, newStage, k.recruiter || currentUser.name || '', '');
+      apiUpdate('kandidat', k.id, { tahap: newStage, stageHistory: k.stageHistory }).catch(console.warn);
+      if (newStage === 'Hired' || newStage === 'Rejected') {
+        syncInterviewStatusWithCandidate(k);
+      }
       // sync counts ke lowongan
       syncLowonganCounts();
       renderPipeline();
       renderKandidat();
+      renderInterview();
+      if (typeof interviewViewMode !== 'undefined' && interviewViewMode === 'calendar') renderCalendar();
       renderDashboard();
       updateBadges();
       showToast(`${k.nama}: ${oldStage} → ${newStage}`);
@@ -2199,6 +2883,10 @@
       };
       interviewData.push(newInt);
       apiCreate('interview', newInt).catch(console.warn);
+      // set interviewer ke riwayat tahap
+      if (newInt.interviewer) {
+        updateStageHistoryActorFromInterview(k, newInt.tipe, newInt.interviewer);
+      }
       pendingScheduleCandidate = null;
       closeScheduleFromPipeline(false);
       renderInterview();
@@ -2251,53 +2939,115 @@
       renderLowongan();
     }
 
-    // ========== FITUR BARU: Interview ==========
+    // ========== FITUR BARU: Interview (1 baris per kandidat) ==========
+    let currentHistKandidatId = null;
+
+    function getInterviewGroups() {
+      // Group by kandidatId (fallback nama+posisi)
+      const map = new Map();
+      interviewData.forEach(i => {
+        const key = i.kandidatId || (`name:${i.kandidat}|${i.posisi}`);
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(i);
+      });
+      const groups = [];
+      map.forEach((sessions, key) => {
+        sessions.sort((a, b) => {
+          const da = (normalizeDate(a.tanggal) || '') + 'T' + (normalizeTime(a.waktu) || '00:00');
+          const db = (normalizeDate(b.tanggal) || '') + 'T' + (normalizeTime(b.waktu) || '00:00');
+          return db.localeCompare(da); // terbaru dulu
+        });
+        const latest = sessions[0];
+        groups.push({
+          key,
+          kandidatId: latest.kandidatId || 0,
+          kandidat: latest.kandidat,
+          posisi: latest.posisi,
+          sessions,
+          latest
+        });
+      });
+      groups.sort((a, b) => {
+        const da = (normalizeDate(a.latest.tanggal) || '') + (normalizeTime(a.latest.waktu) || '');
+        const db = (normalizeDate(b.latest.tanggal) || '') + (normalizeTime(b.latest.waktu) || '');
+        return db.localeCompare(da);
+      });
+      return groups;
+    }
+
+    function populateInterviewFilters() {
+      // Dropdown kandidat/interviewer mengikuti filter outcome (default: aktif / in progress)
+      let groups = filterGroupsByOutcome(getInterviewGroups());
+      const names = [...new Set(groups.map(g => g.kandidat).filter(Boolean))].sort();
+      const interviewers = [...new Set(
+        groups.flatMap(g => g.sessions.map(s => s.interviewer)).filter(Boolean)
+      )].sort();
+      const selK = document.getElementById('filterInterviewKandidat');
+      const selI = document.getElementById('filterInterviewInterviewer');
+      if (selK) {
+        const cur = selK.value;
+        selK.innerHTML = '<option value="">Semua Kandidat</option>' + names.map(n => `<option value="${n}">${n}</option>`).join('');
+        if ([...selK.options].some(o => o.value === cur)) selK.value = cur;
+        else selK.value = '';
+      }
+      if (selI) {
+        const cur = selI.value;
+        selI.innerHTML = '<option value="">Semua Interviewer</option>' + interviewers.map(n => `<option value="${n}">${n}</option>`).join('');
+        if ([...selI.options].some(o => o.value === cur)) selI.value = cur;
+        else selI.value = '';
+      }
+    }
+
     function renderInterview() {
       const tbody = document.getElementById('interviewTableBody');
-      let data = [...interviewData];
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      if (interviewFilter === 'minggu') {
-        const weekEnd = new Date(today); weekEnd.setDate(today.getDate() + 7);
-        data = data.filter(i => {
-          const d = new Date(i.tanggal);
-          return d >= today && d <= weekEnd;
-        });
-      } else if (interviewFilter === 'bulan') {
-        data = data.filter(i => {
-          const d = new Date(i.tanggal);
-          return d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear();
-        });
-      }
-      data.sort((a, b) => new Date(a.tanggal + 'T' + a.waktu) - new Date(b.tanggal + 'T' + b.waktu));
+      populateInterviewFilters();
+      let groups = filterGroupsByOutcome(getInterviewGroups());
+      const fK = document.getElementById('filterInterviewKandidat')?.value || '';
+      const fI = document.getElementById('filterInterviewInterviewer')?.value || '';
+      if (fK) groups = groups.filter(g => g.kandidat === fK);
+      if (fI) groups = groups.filter(g => g.sessions.some(s => s.interviewer === fI));
 
-      if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-400 py-10">Tidak ada jadwal interview.</td></tr>';
+      if (groups.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-gray-400 py-10">Tidak ada jadwal interview.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = data.map(i => {
+      tbody.innerHTML = groups.map(g => {
+        const i = g.latest;
         const tgl = normalizeDate(i.tanggal);
         const jam = normalizeTime(i.waktu) || '—';
         const dateStr = formatInterviewDateDisplay(tgl);
         const endTime = jam !== '—' ? addMinutes(jam, i.durasi || 60) : '—';
-        const tipeClass = { Technical: 'bg-blue-50 text-blue-600', Portfolio: 'bg-purple-50 text-purple-600', User: 'bg-sky-50 text-sky-600', Final: 'bg-emerald-50 text-emerald-600', HR: 'bg-amber-50 text-amber-600' }[i.tipe] || 'bg-gray-100 text-gray-600';
-        const statusClass = i.status === 'Confirmed' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600';
+        const tipeClass = { User: 'bg-sky-50 text-sky-600', HR: 'bg-amber-50 text-amber-600', 'Assessment Center': 'bg-rose-50 text-rose-600' }[i.tipe] || 'bg-gray-100 text-gray-600';
+        const outcome = getGroupOutcome(g);
+        const displayStatus = outcome === 'hired' ? 'Hired' : outcome === 'rejected' ? 'Rejected' : (i.status || 'Pending');
+        const statusClass = displayStatus === 'Confirmed' ? 'bg-emerald-50 text-emerald-600'
+          : displayStatus === 'Hired' ? 'bg-emerald-50 text-emerald-700'
+          : displayStatus === 'Rejected' ? 'bg-red-50 text-red-600'
+          : 'bg-amber-50 text-amber-600';
+        const sessionCount = g.sessions.length;
+        const tipeList = [...new Set(g.sessions.map(s => s.tipe).filter(Boolean))];
         return `
         <tr class="hover:bg-gray-50/50">
           <td class="px-6 py-4">
-            <p class="font-medium text-gray-900">${dateStr}</p>
+            <p class="font-medium text-gray-900">${g.kandidat}</p>
+            ${tipeList.length > 1 ? `<p class="text-[10px] text-gray-400 mt-0.5">${tipeList.join(' → ')}</p>` : ''}
+          </td>
+          <td class="px-6 py-4 text-gray-600">${g.posisi}</td>
+          <td class="px-6 py-4"><span class="text-xs ${tipeClass} px-2 py-1 rounded-lg font-medium">${i.tipe || '—'}</span></td>
+          <td class="px-6 py-4">
+            <p class="font-medium text-gray-900 text-sm">${dateStr}</p>
             <p class="text-xs text-gray-400 mt-0.5">${jam} - ${endTime} WIB</p>
           </td>
-          <td class="px-6 py-4 text-gray-700">${i.kandidat}</td>
-          <td class="px-6 py-4 text-gray-600">${i.posisi}</td>
-          <td class="px-6 py-4"><span class="text-xs ${tipeClass} px-2 py-1 rounded-lg font-medium">${i.tipe}</span></td>
-          <td class="px-6 py-4 text-gray-600">${i.interviewer}</td>
-          <td class="px-6 py-4"><span class="px-2.5 py-1 ${statusClass} rounded-full text-xs font-medium">${i.status}</span></td>
+          <td class="px-6 py-4 text-gray-600">${i.interviewer || '—'}</td>
+          <td class="px-6 py-4"><span class="px-2.5 py-1 ${statusClass} rounded-full text-xs font-medium">${displayStatus}</span></td>
+          <td class="px-6 py-4">
+            <span class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-full bg-indigo-50 text-indigo-600 text-xs font-semibold">${sessionCount}</span>
+          </td>
           <td class="px-6 py-4 whitespace-nowrap">
-            <button onclick="viewInterview(${i.id})" class="text-indigo-600 hover:underline text-xs font-medium">Detail</button>
-            ${currentUser.role === 'admin' ? `<button onclick="openEditInterview(${i.id})" class="text-amber-600 hover:underline text-xs font-medium ml-2">Edit</button>` : ''}
-            ${currentUser.role === 'admin' ? `<button onclick="deleteInterview(${i.id})" class="text-red-400 hover:text-red-600 text-xs ml-2"><i class="fas fa-trash"></i></button>` : ''}
+            <button onclick="openInterviewHistory('${String(g.key).replace(/'/g, "\\'")}')" class="text-indigo-600 hover:text-indigo-800 mr-2" title="Riwayat sesi"><i class="fas fa-eye"></i></button>
+            ${currentUser.role === 'admin' ? `<button onclick="openEditInterview(${i.id})" class="text-amber-600 hover:text-amber-700 mr-2" title="Edit sesi terakhir"><i class="fas fa-edit"></i></button>` : ''}
+            ${currentUser.role === 'admin' ? `<button onclick="deleteInterviewGroup('${String(g.key).replace(/'/g, "\\'")}')" class="text-red-400 hover:text-red-600" title="Hapus semua sesi"><i class="fas fa-trash"></i></button>` : ''}
           </td>
         </tr>`;
       }).join('');
@@ -2311,18 +3061,91 @@
       return `${String(nh).padStart(2, '0')}:${String(nm).padStart(2, '0')}`;
     }
 
-    function setInterviewFilter(f) {
-      interviewFilter = f;
-      ['minggu', 'bulan', 'semua'].forEach(x => {
-        const btn = document.getElementById('btnInterview' + x.charAt(0).toUpperCase() + x.slice(1));
-        if (!btn) return;
-        if (x === f) {
-          btn.className = 'px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium shadow-sm shadow-indigo-200';
-        } else {
-          btn.className = 'px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 bg-white';
-        }
-      });
+    function openInterviewHistory(key) {
+      const groups = getInterviewGroups();
+      const g = groups.find(x => String(x.key) === String(key));
+      if (!g) return;
+      currentHistKandidatId = g.kandidatId;
+      document.getElementById('intHistTitle').textContent = g.kandidat;
+      document.getElementById('intHistSub').textContent = `${g.posisi} · ${g.sessions.length} sesi`;
+      const body = document.getElementById('intHistBody');
+      body.innerHTML = g.sessions.map(i => {
+        const tgl = formatInterviewDateDisplay(normalizeDate(i.tanggal));
+        const jam = normalizeTime(i.waktu) || '—';
+        const stars = i.score ? renderStars(i.score) : '';
+        const tipeClass = { User: 'bg-sky-50 text-sky-700', HR: 'bg-amber-50 text-amber-700', 'Assessment Center': 'bg-rose-50 text-rose-700' }[i.tipe] || 'bg-gray-100 text-gray-600';
+        return `
+          <div class="border border-gray-100 rounded-2xl p-4 hover:border-indigo-100 transition">
+            <div class="flex items-start justify-between gap-3 mb-2">
+              <div>
+                <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${tipeClass}">${i.tipe || 'Interview'}</span>
+                <p class="text-xs text-gray-400 mt-1.5">${tgl} · ${jam} WIB</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${currentUser.role === 'admin' ? `<button onclick="openEditInterview(${i.id}); closeInterviewHistory();" class="text-xs text-amber-600 hover:underline">Edit</button>` : ''}
+                ${currentUser.role === 'admin' ? `<button onclick="deleteInterview(${i.id})" class="text-xs text-red-400 hover:underline">Hapus</button>` : ''}
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Interviewer: <span class="font-medium text-gray-800">${i.interviewer || '—'}</span>
+              · Status: <span class="font-medium">${i.status || '—'}</span></p>
+            ${i.score ? `<div class="mt-2 flex items-center gap-2">${stars}<span class="text-xs text-gray-500">${i.score}/5 — ${SCORE_LABELS[i.score] || ''}</span></div>` : ''}
+            ${i.notes ? `<p class="mt-2 text-sm text-gray-700 leading-relaxed bg-gray-50 rounded-xl p-3 whitespace-pre-line">${i.notes}</p>` : '<p class="mt-2 text-xs text-gray-400 italic">Belum ada catatan</p>'}
+          </div>`;
+      }).join('');
+      document.getElementById('modalInterviewHistory').classList.remove('hidden');
+      document.getElementById('modalInterviewHistory').classList.add('flex');
+    }
+
+    function closeInterviewHistory() {
+      document.getElementById('modalInterviewHistory').classList.add('hidden');
+      document.getElementById('modalInterviewHistory').classList.remove('flex');
+      currentHistKandidatId = null;
+    }
+
+    function openTambahInterviewForCurrentHist() {
+      const kid = currentHistKandidatId;
+      closeInterviewHistory();
+      openTambahInterview();
+      if (kid) {
+        setTimeout(() => {
+          const sel = document.getElementById('newIntKandidat');
+          if (sel) {
+            sel.value = String(kid);
+            onKandidatSelect();
+          }
+        }, 150);
+      }
+    }
+
+    function renderStars(score) {
+      const s = Math.max(0, Math.min(5, Number(score) || 0));
+      let html = '<span class="inline-flex gap-0.5 text-amber-400 text-sm">';
+      for (let i = 1; i <= 5; i++) {
+        html += i <= s ? '<i class="fas fa-star"></i>' : '<i class="far fa-star text-gray-300"></i>';
+      }
+      return html + '</span>';
+    }
+
+    async function deleteInterviewGroup(key) {
+      const groups = getInterviewGroups();
+      const g = groups.find(x => String(x.key) === String(key));
+      if (!g) return;
+      const ok = await showConfirm(`Hapus semua ${g.sessions.length} sesi interview untuk "${g.kandidat}"?`, { title: 'Hapus riwayat', danger: true, okText: 'Hapus semua' });
+      if (!ok) return;
+      for (const s of g.sessions) {
+        interviewData = interviewData.filter(i => i.id !== s.id);
+        apiDelete('interview', s.id).catch(console.warn);
+      }
       renderInterview();
+      renderDashboard();
+      updateBadges();
+      showToast('Semua sesi dihapus', 'success');
+    }
+
+    function setInterviewFilter(f) {
+      // legacy no-op (filter diganti dropdown kandidat/interviewer)
+      if (interviewViewMode === 'calendar') renderCalendar();
+      else renderInterview();
     }
 
     function openTambahInterview() {
@@ -2336,7 +3159,11 @@
       document.getElementById('newIntDurasi').value = '60';
       document.getElementById('newIntTipe').value = '';
       document.getElementById('newIntInterviewer').value = '';
+      const waEl = document.getElementById('newIntInterviewerWA');
+      if (waEl) waEl.value = '';
       document.getElementById('newIntStatus').value = 'Pending';
+      document.getElementById('newIntNotes').value = '';
+      setScoreUI('new', '');
       document.getElementById('modalTambahInterview').classList.remove('hidden');
       document.getElementById('modalTambahInterview').classList.add('flex');
     }
@@ -2355,6 +3182,7 @@
       const k = kandidatData.find(c => c.id === id);
       if (!k) return;
       const newId = Math.max(...interviewData.map(i => i.id), 0) + 1;
+      const scoreVal = document.getElementById('newIntScore').value;
       const newInt = {
         id: newId,
         kandidatId: id,
@@ -2365,22 +3193,32 @@
         durasi: parseInt(document.getElementById('newIntDurasi').value) || 60,
         tipe: document.getElementById('newIntTipe').value,
         interviewer: document.getElementById('newIntInterviewer').value,
-        status: document.getElementById('newIntStatus').value
+        interviewerWA: (document.getElementById('newIntInterviewerWA') || {}).value || '',
+        status: document.getElementById('newIntStatus').value,
+        score: scoreVal ? parseInt(scoreVal) : null,
+        notes: document.getElementById('newIntNotes').value || ''
       };
       interviewData.push(newInt);
       apiCreate('interview', newInt).catch(console.warn);
       // auto move to Interview if still early stage
-      if (['ER', 'Screening', 'Pengisian identitas Kandidat', 'Psikotes'].includes(k.tahap)) {
+      if (['Screening', 'Pengisian identitas Kandidat', 'Psikotes'].includes(k.tahap)) {
+        const prev = k.tahap;
         k.tahap = 'Interview HR';
-        apiUpdate('kandidat', k.id, { tahap: 'Interview HR' }).catch(console.warn);
+        appendStageHistory(k, 'Interview HR', newInt.interviewer || k.recruiter || currentUser.name || '', '');
+        apiUpdate('kandidat', k.id, { tahap: 'Interview HR', stageHistory: k.stageHistory }).catch(console.warn);
         syncLowonganCounts();
+      } else {
+        // Update nama interviewer di riwayat tahap yang sesuai
+        updateStageHistoryActorFromInterview(k, newInt.tipe, newInt.interviewer);
       }
       renderInterview();
+      if (interviewViewMode === 'calendar') renderCalendar();
       renderPipeline();
       renderDashboard();
       updateBadges();
       closeTambahInterview();
       showToast('Jadwal interview berhasil ditambahkan');
+      promptSendWAAfterInterview(newInt, k);
     }
 
     function viewInterview(id) {
@@ -2388,8 +3226,11 @@
       if (!i) return;
       const tgl = formatInterviewDateDisplay(normalizeDate(i.tanggal));
       const jam = normalizeTime(i.waktu) || '—';
+      let extra = '';
+      if (i.score) extra += `\nSkor: ${i.score}/5 — ${SCORE_LABELS[i.score] || ''}`;
+      if (i.notes) extra += `\nCatatan: ${i.notes}`;
       showAppAlert(
-        `Kandidat: ${i.kandidat}\nPosisi: ${i.posisi}\nTanggal: ${tgl}\nWaktu: ${jam} WIB\nTipe: ${i.tipe}\nInterviewer: ${i.interviewer}\nStatus: ${i.status}`,
+        `Kandidat: ${i.kandidat}\nPosisi: ${i.posisi}\nTanggal: ${tgl}\nWaktu: ${jam} WIB\nTipe: ${i.tipe}\nInterviewer: ${i.interviewer}\nStatus: ${i.status}${extra}`,
         { title: 'Detail Interview' }
       );
     }
@@ -2405,7 +3246,11 @@
       document.getElementById('editIntDurasi').value = i.durasi || 60;
       document.getElementById('editIntTipe').value = i.tipe || 'HR';
       document.getElementById('editIntInterviewer').value = i.interviewer || '';
+      const waEdit = document.getElementById('editIntInterviewerWA');
+      if (waEdit) waEdit.value = i.interviewerWA || '';
       document.getElementById('editIntStatus').value = i.status || 'Pending';
+      document.getElementById('editIntNotes').value = i.notes || '';
+      setScoreUI('edit', i.score || '');
       document.getElementById('modalEditInterview').classList.remove('hidden');
       document.getElementById('modalEditInterview').classList.add('flex');
     }
@@ -2425,17 +3270,25 @@
       i.durasi = parseInt(document.getElementById('editIntDurasi').value) || 60;
       i.tipe = document.getElementById('editIntTipe').value;
       i.interviewer = document.getElementById('editIntInterviewer').value;
+      i.interviewerWA = (document.getElementById('editIntInterviewerWA') || {}).value || '';
       i.status = document.getElementById('editIntStatus').value;
+      const scoreVal = document.getElementById('editIntScore').value;
+      i.score = scoreVal ? parseInt(scoreVal) : null;
+      i.notes = document.getElementById('editIntNotes').value || '';
       apiUpdate('interview', id, {
         tanggal: i.tanggal,
         waktu: i.waktu,
         durasi: i.durasi,
         tipe: i.tipe,
         interviewer: i.interviewer,
-        status: i.status
+        interviewerWA: i.interviewerWA,
+        status: i.status,
+        score: i.score,
+        notes: i.notes
       }).catch(console.warn);
       closeEditInterview();
       renderInterview();
+      if (interviewViewMode === 'calendar') renderCalendar();
       renderDashboard();
       updateBadges();
       showToast('Jadwal interview berhasil diperbarui');
@@ -2479,6 +3332,41 @@
         kandidatData.length === 0 ? 'Belum ada data' :
         topTahap ? `Terbanyak di ${topTahap[0]} (${topTahap[1]})` : 'Dari spreadsheet';
 
+      // Funnel — urutan tahapan rekrutmen tetap
+      const funnelEl = document.getElementById('dashboardFunnel');
+      if (funnelEl) {
+        const FUNNEL_STAGES = [
+          'Screening', 'Psikotes', 'Interview HR', 'Interview User', 'Review Direksi',
+          'Assessment Center', 'Background Check', 'Offering', 'Hired', 'Rejected'
+        ];
+        const maxC = Math.max(1, ...FUNNEL_STAGES.map(s => tahapCounts[s] || 0));
+        funnelEl.innerHTML = FUNNEL_STAGES.map(s => {
+          const c = tahapCounts[s] || 0;
+          const pct = Math.round((c / maxC) * 100);
+          const sc = STAGE_COLORS[s] || { badge: 'bg-gray-100 text-gray-600', header: 'text-gray-700' };
+          const short = {
+            'Screening': 'Screening',
+            'Psikotes': 'Psikotes',
+            'Interview HR': 'Int. HR',
+            'Interview User': 'Int. User',
+            'Review Direksi': 'Review Dir.',
+            'Assessment Center': 'AC',
+            'Background Check': 'BGC',
+            'Offering': 'Offering',
+            'Hired': 'Hired',
+            'Rejected': 'Reject'
+          }[s] || s;
+          return `<div class="flex flex-col items-center rounded-xl border border-gray-100 p-2.5 bg-gray-50/50 hover:bg-white transition">
+            <div class="w-full h-12 flex items-end justify-center mb-1.5">
+              <div class="w-full max-w-[28px] rounded-t-md ${sc.badge.split(' ')[0] || 'bg-indigo-200'}" style="height:${Math.max(6, pct)}%"></div>
+            </div>
+            <span class="text-base font-bold text-gray-900 leading-none">${c}</span>
+            <span class="text-[10px] text-gray-500 text-center leading-tight mt-1 font-medium">${short}</span>
+          </div>`;
+        }).join('');
+        document.getElementById('funnelSub').textContent = kandidatData.length + ' total kandidat';
+      }
+
       // Interview bulan ini
       const monthInterviews = interviewData.filter(i => {
         if (!i.tanggal) return false;
@@ -2513,7 +3401,6 @@
       } else {
       document.getElementById('dashboardKandidatBody').innerHTML = recent.map(k => {
         const tahapClass = {
-          'ER': 'bg-slate-100 text-slate-600',
           'Screening': 'bg-amber-50 text-amber-600',
           'Pengisian identitas Kandidat': 'bg-cyan-50 text-cyan-600',
           'Psikotes': 'bg-orange-50 text-orange-600',
@@ -2729,6 +3616,623 @@
         selRec.innerHTML = '<option value="">Semua Recruiter</option>' + recruiters.map(r => `<option>${r}</option>`).join('');
         selRec.value = cur;
       }
+    }
+
+    // ========== FITUR BARU: Dark Mode ==========
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem('rt_dark', isDark ? '1' : '0');
+      const icon = document.getElementById('darkModeIcon');
+      if (icon) {
+        icon.classList.toggle('fa-moon', !isDark);
+        icon.classList.toggle('fa-sun', isDark);
+      }
+    }
+    (function initDarkMode() {
+      if (localStorage.getItem('rt_dark') === '1') {
+        document.body.classList.add('dark');
+        const icon = document.getElementById('darkModeIcon');
+        if (icon) { icon.classList.remove('fa-moon'); icon.classList.add('fa-sun'); }
+      }
+    })();
+
+    // ========== FITUR BARU: Score selector ==========
+    const SCORE_LABELS = {
+      1: 'Tidak direkomendasikan',
+      2: 'Kurang direkomendasikan',
+      3: 'Cukup',
+      4: 'Direkomendasikan',
+      5: 'Sangat direkomendasikan'
+    };
+    function selectScore(prefix, val) {
+      const hidden = document.getElementById(prefix + 'IntScore');
+      const group = document.getElementById(prefix + 'IntScoreGroup');
+      if (!hidden || !group) return;
+      const current = hidden.value;
+      if (current === String(val)) {
+        hidden.value = '';
+        group.querySelectorAll('.score-btn').forEach(b => b.classList.remove('active', 'bg-indigo-100', 'border-indigo-400', 'text-indigo-700'));
+      } else {
+        hidden.value = val;
+        group.querySelectorAll('.score-btn').forEach(b => {
+          const s = b.getAttribute('data-score');
+          if (s === String(val)) {
+            b.classList.add('active', 'bg-indigo-100', 'border-indigo-400', 'text-indigo-700');
+          } else {
+            b.classList.remove('active', 'bg-indigo-100', 'border-indigo-400', 'text-indigo-700');
+          }
+        });
+      }
+    }
+    function setScoreUI(prefix, val) {
+      const hidden = document.getElementById(prefix + 'IntScore');
+      const group = document.getElementById(prefix + 'IntScoreGroup');
+      if (!hidden || !group) return;
+      hidden.value = val || '';
+      group.querySelectorAll('.score-btn').forEach(b => {
+        const s = b.getAttribute('data-score');
+        if (val && s === String(val)) {
+          b.classList.add('active', 'bg-indigo-100', 'border-indigo-400', 'text-indigo-700');
+        } else {
+          b.classList.remove('active', 'bg-indigo-100', 'border-indigo-400', 'text-indigo-700');
+        }
+      });
+    }
+
+    // ========== FITUR BARU: Calendar View ==========
+    let interviewViewMode = 'table';
+    let calendarCursor = new Date();
+    calendarCursor.setDate(1);
+
+    function setInterviewView(mode) {
+      interviewViewMode = mode;
+      const tableView = document.getElementById('interviewTableView');
+      const calView = document.getElementById('interviewCalendarView');
+      const btnT = document.getElementById('btnViewTable');
+      const btnC = document.getElementById('btnViewCalendar');
+      if (mode === 'calendar') {
+        tableView.classList.add('hidden');
+        calView.classList.remove('hidden');
+        btnC.className = 'px-3 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium';
+        btnT.className = 'px-3 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 bg-white';
+        renderCalendar();
+      } else {
+        tableView.classList.remove('hidden');
+        calView.classList.add('hidden');
+        btnT.className = 'px-3 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium';
+        btnC.className = 'px-3 py-2 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 bg-white';
+        renderInterview();
+      }
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarCursor.setMonth(calendarCursor.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calendarCursor.getFullYear();
+      const month = calendarCursor.getMonth();
+      const title = calendarCursor.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      document.getElementById('calendarMonthTitle').textContent = title.charAt(0).toUpperCase() + title.slice(1);
+
+      const firstDay = new Date(year, month, 1);
+      const startDay = firstDay.getDay(); // 0 = Sun
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      // Group interviews by date (hormati filter outcome + dropdown)
+      const byDate = {};
+      let calData = filterInterviewsByOutcome(interviewData);
+      const fK = document.getElementById('filterInterviewKandidat')?.value || '';
+      const fI = document.getElementById('filterInterviewInterviewer')?.value || '';
+      if (fK) calData = calData.filter(i => i.kandidat === fK);
+      if (fI) calData = calData.filter(i => i.interviewer === fI);
+      calData.forEach(i => {
+        const tgl = normalizeDate(i.tanggal);
+        if (!tgl) return;
+        if (!byDate[tgl]) byDate[tgl] = [];
+        byDate[tgl].push(i);
+      });
+
+      let html = '';
+      // Empty cells before 1st
+      for (let i = 0; i < startDay; i++) {
+        html += '<div class="cal-day border border-gray-50 bg-gray-50/50 p-1.5"></div>';
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = dateStr === todayStr;
+        const events = byDate[dateStr] || [];
+        html += `<div class="cal-day border border-gray-50 p-1.5 ${isToday ? 'bg-indigo-50/60' : 'bg-white'}">
+          <div class="text-xs font-semibold mb-1 ${isToday ? 'text-indigo-600' : 'text-gray-500'}">${d}</div>
+          ${events.map(ev => {
+            const tipeColor = { HR: 'bg-amber-100 text-amber-800', User: 'bg-sky-100 text-sky-800', 'Assessment Center': 'bg-rose-100 text-rose-800' }[ev.tipe] || 'bg-gray-100 text-gray-700';
+            return `<div class="cal-event ${tipeColor}" onclick="viewInterview(${ev.id})" title="${ev.kandidat} • ${normalizeTime(ev.waktu) || ''}">${normalizeTime(ev.waktu) || ''} ${ev.kandidat}</div>`;
+          }).join('')}
+        </div>`;
+      }
+      // Fill remaining cells
+      const totalCells = startDay + daysInMonth;
+      const remain = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let i = 0; i < remain; i++) {
+        html += '<div class="cal-day border border-gray-50 bg-gray-50/50 p-1.5"></div>';
+      }
+      document.getElementById('calendarGrid').innerHTML = html;
+    }
+
+    // Override renderInterview to respect view mode
+    const _origRenderInterview = renderInterview;
+    // We keep original; setInterviewView calls the right one.
+
+    // ========== Bulk Action ==========
+    let selectedKandidatIds = new Set();
+    function toggleKandidatSelect(id, checked) {
+      if (checked) selectedKandidatIds.add(id);
+      else selectedKandidatIds.delete(id);
+      updateBulkButton();
+    }
+    function toggleSelectAllKandidat(checked) {
+      document.querySelectorAll('.kandidat-check').forEach(cb => {
+        cb.checked = checked;
+        const id = parseInt(cb.getAttribute('data-id'));
+        if (checked) selectedKandidatIds.add(id);
+        else selectedKandidatIds.delete(id);
+      });
+      updateBulkButton();
+    }
+    function updateBulkButton() {
+      const btn = document.getElementById('btnBulkAction');
+      const countEl = document.getElementById('bulkSelectedCount');
+      if (!btn) return;
+      const n = selectedKandidatIds.size;
+      if (countEl) countEl.textContent = n;
+      if (n > 0) btn.classList.remove('hidden');
+      else btn.classList.add('hidden');
+    }
+    function openBulkAction() {
+      if (selectedKandidatIds.size === 0) {
+        showAppAlert('Pilih minimal 1 kandidat.', { type: 'error' });
+        return;
+      }
+      document.getElementById('bulkCount').textContent = selectedKandidatIds.size;
+      const sel = document.getElementById('bulkTahap');
+      sel.innerHTML = STAGES.map(s => `<option value="${s}">${s}</option>`).join('');
+      document.getElementById('bulkActionType').value = 'tahap';
+      onBulkActionTypeChange();
+      document.getElementById('modalBulkAction').classList.remove('hidden');
+      document.getElementById('modalBulkAction').classList.add('flex');
+    }
+    function closeBulkAction() {
+      document.getElementById('modalBulkAction').classList.add('hidden');
+      document.getElementById('modalBulkAction').classList.remove('flex');
+    }
+    function onBulkActionTypeChange() {
+      const t = document.getElementById('bulkActionType').value;
+      document.getElementById('bulkTahapWrap').classList.toggle('hidden', t !== 'tahap');
+      document.getElementById('bulkRecruiterWrap').classList.toggle('hidden', t !== 'recruiter');
+    }
+    async function executeBulkAction() {
+      const type = document.getElementById('bulkActionType').value;
+      const ids = [...selectedKandidatIds];
+      if (type === 'delete') {
+        const ok = await showConfirm(`Hapus ${ids.length} kandidat?`, { title: 'Bulk Hapus', danger: true, okText: 'Hapus' });
+        if (!ok) return;
+        for (const id of ids) {
+          kandidatData = kandidatData.filter(c => c.id !== id);
+          apiDelete('kandidat', id).catch(console.warn);
+          interviewData = interviewData.filter(i => i.kandidatId !== id);
+        }
+        selectedKandidatIds.clear();
+        syncLowonganCounts();
+        showToast(`${ids.length} kandidat dihapus`, 'success');
+      } else if (type === 'tahap') {
+        const tahap = document.getElementById('bulkTahap').value;
+        for (const id of ids) {
+          const k = kandidatData.find(c => c.id === id);
+          if (k) {
+            const oldT = k.tahap;
+            k.tahap = tahap;
+            if (oldT !== tahap) {
+              appendStageHistory(k, tahap, k.recruiter || currentUser.name || '', '');
+              if (tahap === 'Hired' || tahap === 'Rejected') syncInterviewStatusWithCandidate(k);
+            }
+            apiUpdate('kandidat', id, { tahap, stageHistory: k.stageHistory }).catch(console.warn);
+          }
+        }
+        syncLowonganCounts();
+        renderInterview();
+        if (typeof interviewViewMode !== 'undefined' && interviewViewMode === 'calendar') renderCalendar();
+        showToast(`${ids.length} kandidat dipindah ke ${tahap}`, 'success');
+      } else if (type === 'recruiter') {
+        const rec = document.getElementById('bulkRecruiter').value;
+        for (const id of ids) {
+          const k = kandidatData.find(c => c.id === id);
+          if (k) {
+            k.recruiter = rec;
+            apiUpdate('kandidat', id, { recruiter: rec }).catch(console.warn);
+          }
+        }
+        showToast(`${ids.length} kandidat di-assign ke ${rec}`, 'success');
+      }
+      closeBulkAction();
+      selectedKandidatIds.clear();
+      renderKandidat();
+      renderPipeline();
+      renderDashboard();
+      updateBadges();
+    }
+
+    // ========== WhatsApp Templates & Send ==========
+    let waContext = { kandidatId: null, interviewId: null, nama: '', posisi: '', tanggal: '', waktu: '', tipe: '', interviewer: '', phoneK: '', phoneI: '', tahapBaru: '' };
+
+    const WA_TEMPLATES = {
+      psikotes: `Halo {nama},
+
+Terima kasih telah melanjutkan proses rekrutmen untuk posisi {posisi}.
+
+Kami mengundang Anda untuk mengikuti sesi *Psikotes*:
+
+📅 Tanggal: {tanggal}
+🕐 Waktu: {waktu} WIB
+
+Mohon hadir tepat waktu dan siapkan perangkat yang stabil (laptop + koneksi internet).
+
+Terima kasih.
+Tim Rekrutmen`,
+      interview_hr: `Halo {nama},
+
+Kami dari Tim Rekrutmen mengundang Anda untuk mengikuti *Interview HR* untuk posisi {posisi}.
+
+📅 Tanggal: {tanggal}
+🕐 Waktu: {waktu} WIB
+👤 Interviewer: {interviewer}
+
+Mohon konfirmasi kehadiran Anda. Jika berhalangan, silakan hubungi kami segera.
+
+Terima kasih.
+Tim Rekrutmen`,
+      interview_user: `Halo {nama},
+
+Selamat! Anda diundang untuk *Interview User* posisi {posisi}.
+
+📅 Tanggal: {tanggal}
+🕐 Waktu: {waktu} WIB
+👤 Interviewer: {interviewer}
+
+Mohon hadir tepat waktu. Siapkan pertanyaan seputar role jika ada.
+
+Terima kasih.
+Tim Rekrutmen`,
+      assessment: `Halo {nama},
+
+Kami mengundang Anda untuk mengikuti *Assessment Center* untuk posisi {posisi}.
+
+📅 Tanggal: {tanggal}
+🕐 Waktu: {waktu} WIB
+👤 Fasilitator: {interviewer}
+
+Mohon hadir 15 menit lebih awal dan membawa dokumen identitas.
+
+Terima kasih.
+Tim Rekrutmen`,
+      offering: `Halo {nama},
+
+Kabar baik! 🎉
+
+Setelah melalui rangkaian proses seleksi, kami dengan senang hati menawarkan posisi *{posisi}* kepada Anda.
+
+Detail offering letter akan kami sampaikan. Mohon konfirmasi penerimaan dalam waktu 3 hari kerja.
+
+Jika ada pertanyaan, silakan hubungi kami.
+
+Salam,
+Tim Rekrutmen`,
+      reject: `Halo {nama},
+
+Terima kasih atas partisipasi Anda dalam proses rekrutmen posisi {posisi}.
+
+Setelah pertimbangan yang matang, saat ini kami memutuskan untuk melanjutkan dengan kandidat lain.
+
+Kami sangat menghargai waktu dan usaha Anda. Semoga sukses di kesempatan berikutnya.
+
+Salam hangat,
+Tim Rekrutmen`,
+      reminder: `Halo {nama},
+
+Pengingat untuk jadwal Anda:
+
+📌 {tipe}
+📅 {tanggal}
+🕐 {waktu} WIB
+👤 {interviewer}
+
+Sampai jumpa!
+Tim Rekrutmen`,
+      dokumen: `Halo {nama},
+
+Untuk melanjutkan proses rekrutmen posisi {posisi}, mohon dapat mengirimkan dokumen berikut:
+• CV terbaru
+• KTP
+• Ijazah & Transkrip
+• Dokumen pendukung lainnya
+
+Bisa dikirim melalui WhatsApp ini.
+
+Terima kasih.
+Tim Rekrutmen`,
+      int_lanjut: `Halo {interviewer},
+
+Update kandidat:
+
+👤 Nama: {nama}
+💼 Posisi: {posisi}
+✅ Status: *Lanjut* ke tahap berikutnya
+📍 Tahap baru: {tahapBaru}
+
+Mohon ditindaklanjuti sesuai alur.
+
+Terima kasih,
+Tim Rekrutmen`,
+      int_gagal: `Halo {interviewer},
+
+Update kandidat:
+
+👤 Nama: {nama}
+💼 Posisi: {posisi}
+❌ Status: *Tidak lolos* / tidak dilanjutkan
+
+Terima kasih atas waktunya dalam proses interview.
+
+Salam,
+Tim Rekrutmen`,
+      int_jadwal: `Halo {interviewer},
+
+Anda dijadwalkan interview:
+
+👤 Kandidat: {nama}
+💼 Posisi: {posisi}
+📌 Tipe: {tipe}
+📅 Tanggal: {tanggal}
+🕐 Waktu: {waktu} WIB
+
+Mohon konfirmasi ketersediaan.
+
+Terima kasih,
+Tim Rekrutmen`,
+      custom: ''
+    };
+
+    function fillWATemplate(tpl, ctx) {
+      return (tpl || '')
+        .replace(/\{nama\}/g, ctx.nama || '—')
+        .replace(/\{posisi\}/g, ctx.posisi || '—')
+        .replace(/\{tanggal\}/g, ctx.tanggal || '—')
+        .replace(/\{waktu\}/g, ctx.waktu || '—')
+        .replace(/\{tipe\}/g, ctx.tipe || 'Interview')
+        .replace(/\{interviewer\}/g, ctx.interviewer || '—')
+        .replace(/\{tahapBaru\}/g, ctx.tahapBaru || '—');
+    }
+
+    function normalizeWAPhone(phone) {
+      let p = String(phone || '').replace(/\D/g, '');
+      if (!p) return '';
+      if (p.startsWith('0')) p = '62' + p.slice(1);
+      else if (!p.startsWith('62')) p = '62' + p;
+      return p;
+    }
+
+    // —— Interviewer contact book (localStorage + spreadsheet) ——
+    let interviewerContactsCache = null;
+    function loadInterviewerContacts() {
+      if (interviewerContactsCache) return interviewerContactsCache;
+      try { interviewerContactsCache = JSON.parse(localStorage.getItem('rt_interviewers') || '[]'); }
+      catch { interviewerContactsCache = []; }
+      return interviewerContactsCache;
+    }
+    function saveInterviewerContacts(list) {
+      interviewerContactsCache = list;
+      localStorage.setItem('rt_interviewers', JSON.stringify(list));
+      // Sync ke spreadsheet (sheet: interviewers)
+      apiRequest({ action: 'saveInterviewers', data: list }).catch(console.warn);
+    }
+    async function fetchInterviewersFromSheet() {
+      try {
+        const res = await apiRequest({ action: 'getInterviewers' });
+        if (res && Array.isArray(res.interviewers)) {
+          interviewerContactsCache = res.interviewers.map(r => ({
+            nama: r.nama || '',
+            jabatan: r.jabatan || '',
+            wa: r.wa || r.telepon || ''
+          })).filter(c => c.nama && c.wa);
+          localStorage.setItem('rt_interviewers', JSON.stringify(interviewerContactsCache));
+        }
+      } catch (e) { console.warn(e); }
+    }
+    function refreshInterviewerSelect() {
+      const sel = document.getElementById('waInterviewerSelect');
+      if (!sel) return;
+      const list = loadInterviewerContacts();
+      sel.innerHTML = '<option value="">— Pilih atau isi manual —</option>' +
+        list.map((c, i) => `<option value="${i}">${c.nama}${c.jabatan ? ' · ' + c.jabatan : ''} — ${c.wa}</option>`).join('');
+    }
+    function onInterviewerSelect() {
+      const idx = document.getElementById('waInterviewerSelect').value;
+      if (idx === '') return;
+      const list = loadInterviewerContacts();
+      const c = list[parseInt(idx)];
+      if (c) {
+        document.getElementById('waPhoneInterviewer').value = c.wa || '';
+        if (c.nama) waContext.interviewer = c.nama;
+        applyWATemplate();
+      }
+    }
+    function openManageInterviewers() {
+      renderInterviewerContactList();
+      document.getElementById('modalManageInterviewers').classList.remove('hidden');
+      document.getElementById('modalManageInterviewers').classList.add('flex');
+    }
+    function closeManageInterviewers() {
+      document.getElementById('modalManageInterviewers').classList.add('hidden');
+      document.getElementById('modalManageInterviewers').classList.remove('flex');
+      refreshInterviewerSelect();
+    }
+    function renderInterviewerContactList() {
+      const list = loadInterviewerContacts();
+      const el = document.getElementById('interviewerContactList');
+      if (!list.length) {
+        el.innerHTML = '<p class="text-sm text-gray-400 text-center py-6">Belum ada data interviewer.</p>';
+        return;
+      }
+      el.innerHTML = list.map((c, i) => `
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900 truncate">${c.nama}</p>
+            <p class="text-xs text-gray-400">${c.jabatan || '—'} · ${c.wa}</p>
+          </div>
+          <button type="button" onclick="removeInterviewerContact(${i})" class="text-red-400 hover:text-red-600 p-1"><i class="fas fa-trash text-xs"></i></button>
+        </div>`).join('');
+    }
+    function addInterviewerContact() {
+      const nama = document.getElementById('newIntvNama').value.trim();
+      const jabatan = document.getElementById('newIntvJabatan').value.trim();
+      const wa = document.getElementById('newIntvWA').value.trim();
+      if (!nama || !wa) {
+        showAppAlert('Nama dan No. WA wajib diisi.', { type: 'error' });
+        return;
+      }
+      const list = loadInterviewerContacts();
+      list.push({ nama, jabatan, wa });
+      saveInterviewerContacts(list);
+      document.getElementById('newIntvNama').value = '';
+      document.getElementById('newIntvJabatan').value = '';
+      document.getElementById('newIntvWA').value = '';
+      renderInterviewerContactList();
+      showToast('Interviewer ditambahkan', 'success');
+    }
+    function removeInterviewerContact(idx) {
+      const list = loadInterviewerContacts();
+      list.splice(idx, 1);
+      saveInterviewerContacts(list);
+      renderInterviewerContactList();
+    }
+
+    function onWAAudienceChange() {
+      const isK = document.getElementById('waAudienceKandidat').checked;
+      document.getElementById('waPhoneKandidatWrap').classList.toggle('hidden', !isK);
+      document.getElementById('waPhoneInterviewerWrap').classList.toggle('hidden', isK);
+      const sel = document.getElementById('waTemplate');
+      // rebuild options
+      if (isK) {
+        sel.innerHTML = `
+          <option value="psikotes">Undangan Psikotes</option>
+          <option value="interview_hr">Undangan Interview HR</option>
+          <option value="interview_user">Undangan Interview User</option>
+          <option value="assessment">Undangan Assessment Center</option>
+          <option value="offering">Offering Letter</option>
+          <option value="reject">Penolakan (Soft Reject)</option>
+          <option value="reminder">Reminder Jadwal</option>
+          <option value="dokumen">Minta Dokumen</option>
+          <option value="custom">Custom</option>`;
+        // smart default from context
+        const map = { 'Psikotes': 'psikotes', 'Interview HR': 'interview_hr', 'Interview User': 'interview_user', 'Assessment Center': 'assessment', 'Offering': 'offering', 'Rejected': 'reject' };
+        sel.value = map[waContext.tipe] || map[waContext.tahapBaru] || 'interview_hr';
+      } else {
+        sel.innerHTML = `
+          <option value="int_jadwal">Info Jadwal Interview</option>
+          <option value="int_lanjut">Kandidat Lanjut Tahap</option>
+          <option value="int_gagal">Kandidat Tidak Lolos</option>
+          <option value="custom">Custom</option>`;
+        sel.value = 'int_jadwal';
+        refreshInterviewerSelect();
+      }
+      applyWATemplate();
+    }
+
+    function applyWATemplate() {
+      const key = document.getElementById('waTemplate').value;
+      document.getElementById('waMessage').value = fillWATemplate(WA_TEMPLATES[key] || '', waContext);
+    }
+
+    function openSendWA(ctx) {
+      waContext = Object.assign({
+        kandidatId: null, interviewId: null, nama: '', posisi: '', tanggal: '', waktu: '', tipe: '', interviewer: '', phoneK: '', phoneI: '', tahapBaru: ''
+      }, ctx || {});
+      document.getElementById('waPhoneKandidat').value = waContext.phoneK || '';
+      document.getElementById('waPhoneInterviewer').value = waContext.phoneI || '';
+      document.getElementById('waAudienceKandidat').checked = true;
+      onWAAudienceChange();
+      document.getElementById('modalSendWA').classList.remove('hidden');
+      document.getElementById('modalSendWA').classList.add('flex');
+    }
+
+    function openSendWAFromDetail() {
+      const id = parseInt(document.getElementById('detailKanId').value);
+      const k = kandidatData.find(c => c.id === id);
+      if (!k) return;
+      // ambil interview terakhir jika ada
+      const lastInt = interviewData.filter(i => i.kandidatId === k.id).sort((a,b) => (b.id||0)-(a.id||0))[0];
+      openSendWA({
+        kandidatId: k.id,
+        nama: k.nama,
+        posisi: k.posisi,
+        phoneK: k.telepon || '',
+        tipe: lastInt?.tipe || k.tahap,
+        tanggal: lastInt ? formatInterviewDateDisplay(normalizeDate(lastInt.tanggal)) : '',
+        waktu: lastInt ? (normalizeTime(lastInt.waktu) || '') : '',
+        interviewer: lastInt?.interviewer || '',
+        phoneI: lastInt?.interviewerWA || '',
+        tahapBaru: k.tahap
+      });
+    }
+
+    function closeSendWA() {
+      document.getElementById('modalSendWA').classList.add('hidden');
+      document.getElementById('modalSendWA').classList.remove('flex');
+    }
+
+    function executeSendWA() {
+      const msg = document.getElementById('waMessage').value.trim();
+      if (!msg) {
+        showAppAlert('Isi pesan tidak boleh kosong.', { type: 'error' });
+        return;
+      }
+      const isK = document.getElementById('waAudienceKandidat').checked;
+      let p = '';
+      if (isK) {
+        p = normalizeWAPhone(document.getElementById('waPhoneKandidat').value);
+        if (!p) { showAppAlert('No. WA Kandidat belum diisi.', { type: 'error' }); return; }
+      } else {
+        p = normalizeWAPhone(document.getElementById('waPhoneInterviewer').value);
+        if (!p) { showAppAlert('No. WA Interviewer belum diisi.', { type: 'error' }); return; }
+      }
+      window.open(`https://wa.me/${p}?text=${encodeURIComponent(msg)}`, '_blank');
+      closeSendWA();
+      showToast('WhatsApp dibuka — review & kirim manual', 'success');
+    }
+
+    function promptSendWAAfterInterview(intObj, kandidatObj) {
+      if (currentUser.role !== 'admin') return;
+      showConfirm(
+        `Jadwal tersimpan.\n\nBuka Template WhatsApp untuk kandidat / interviewer?`,
+        { title: 'Template WhatsApp', okText: 'Ya, buka', cancelText: 'Tidak' }
+      ).then(ok => {
+        if (!ok) return;
+        openSendWA({
+          kandidatId: kandidatObj?.id,
+          interviewId: intObj?.id,
+          nama: intObj.kandidat || kandidatObj?.nama || '',
+          posisi: intObj.posisi || '',
+          tanggal: formatInterviewDateDisplay(normalizeDate(intObj.tanggal)),
+          waktu: normalizeTime(intObj.waktu) || '',
+          tipe: intObj.tipe || 'Interview',
+          interviewer: intObj.interviewer || '',
+          phoneK: kandidatObj?.telepon || '',
+          phoneI: intObj.interviewerWA || '',
+          tahapBaru: kandidatObj?.tahap || ''
+        });
+      });
     }
   </script>
 </body>
